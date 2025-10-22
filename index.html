@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalkulator Matriks 3x3</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 30px auto;
+      text-align: center;
+      background: #edd8d8;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    table {
+      border-collapse: collapse;
+      margin: 10px auto;
+    }
+    td {
+      border: 1px solid #ccc;
+      padding: 5px;
+    }
+    input[type="number"] {
+      width: 60px;
+      padding: 5px;
+      text-align: center;
+    }
+    select, button {
+      padding: 8px 12px;
+      margin: 5px;
+      border-radius: 6px;
+      border: 1px solid #888;
+      background: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #ddd;
+    }
+  </style>
+</head>
+<body>
+  <h1>Kalkulator Matriks 3x3</h1>
+
+  <div>
+    <label>Ukuran Matriks (maks 3x3): </label>
+    <select id="rowsA"></select> x <select id="colsA"></select>
+    <button onclick="createMatrix('A')">Buat Matriks A</button>
+  </div>
+
+  <div id="matrixA"></div>
+
+  <div style="margin-top: 20px;">
+    <label>Ukuran Matriks B: </label>
+    <select id="rowsB"></select> x <select id="colsB"></select>
+    <button onclick="createMatrix('B')">Buat Matriks B</button>
+  </div>
+
+  <div id="matrixB"></div>
+
+  <div style="margin-top: 30px;">
+    <button onclick="addMatrices()">A + B</button>
+    <button onclick="subtractMatrices()">A - B</button>
+    <button onclick="multiplyMatrices()">A × B</button>
+    <button onclick="transposeMatrix('A')">Transpose A</button>
+    <button onclick="transposeMatrix('B')">Transpose B</button>
+    <button onclick="determinantMatrix('A')">Det(A)</button>
+    <button onclick="determinantMatrix('B')">Det(B)</button>
+  </div>
+
+  <div id="result" style="margin-top:30px;"></div>
+
+  <script>
+    const maxSize = 3;
+
+    for (let i = 1; i <= maxSize; i++) {
+      document.getElementById('rowsA').innerHTML += `<option value="${i}">${i}</option>`;
+      document.getElementById('colsA').innerHTML += `<option value="${i}">${i}</option>`;
+      document.getElementById('rowsB').innerHTML += `<option value="${i}">${i}</option>`;
+      document.getElementById('colsB').innerHTML += `<option value="${i}">${i}</option>`;
+    }
+
+    function createMatrix(name) {
+      const rows = parseInt(document.getElementById(`rows${name}`).value);
+      const cols = parseInt(document.getElementById(`cols${name}`).value);
+      let html = `<h3>Matriks ${name}</h3><table>`;
+      for (let i = 0; i < rows; i++) {
+        html += '<tr>';
+        for (let j = 0; j < cols; j++) {
+          html += `<td><input type='number' id='${name}${i}${j}' value='0'></td>`;
+        }
+        html += '</tr>';
+      }
+      html += '</table>';
+      document.getElementById(`matrix${name}`).innerHTML = html;
+    }
+
+    function getMatrix(name) {
+      const rows = parseInt(document.getElementById(`rows${name}`).value);
+      const cols = parseInt(document.getElementById(`cols${name}`).value);
+      let matrix = [];
+      for (let i = 0; i < rows; i++) {
+        let row = [];
+        for (let j = 0; j < cols; j++) {
+          row.push(parseFloat(document.getElementById(`${name}${i}${j}`).value) || 0);
+        }
+        matrix.push(row);
+      }
+      return matrix;
+    }
+
+    function displayMatrix(matrix) {
+      let html = '<h3>Hasil</h3><table>';
+      matrix.forEach(row => {
+        html += '<tr>' + row.map(v => `<td>${v.toFixed(2)}</td>`).join('') + '</tr>';
+      });
+      html += '</table>';
+      document.getElementById('result').innerHTML = html;
+    }
+
+    function addMatrices() {
+      const A = getMatrix('A');
+      const B = getMatrix('B');
+      if (A.length !== B.length || A[0].length !== B[0].length) return alert('Ukuran matriks harus sama!');
+      const result = A.map((r, i) => r.map((v, j) => v + B[i][j]));
+      displayMatrix(result);
+    }
+
+    function subtractMatrices() {
+      const A = getMatrix('A');
+      const B = getMatrix('B');
+      if (A.length !== B.length || A[0].length !== B[0].length) return alert('Ukuran matriks harus sama!');
+      const result = A.map((r, i) => r.map((v, j) => v - B[i][j]));
+      displayMatrix(result);
+    }
+
+    function multiplyMatrices() {
+      const A = getMatrix('A');
+      const B = getMatrix('B');
+      if (A[0].length !== B.length) return alert('Jumlah kolom A harus sama dengan jumlah baris B');
+      const result = Array.from({ length: A.length }, () => Array(B[0].length).fill(0));
+      for (let i = 0; i < A.length; i++) {
+        for (let j = 0; j < B[0].length; j++) {
+          for (let k = 0; k < A[0].length; k++) {
+            result[i][j] += A[i][k] * B[k][j];
+          }
+        }
+      }
+      displayMatrix(result);
+    }
+
+    function transposeMatrix(name) {
+      const M = getMatrix(name);
+      const result = M[0].map((_, i) => M.map(r => r[i]));
+      displayMatrix(result);
+    }
+
+    function determinantMatrix(name) {
+      const M = getMatrix(name);
+      if (M.length !== M[0].length) return alert('Harus matriks persegi!');
+      const det = determinant(M);
+      document.getElementById('result').innerHTML = `<h3>Det(${name}) = ${det.toFixed(2)}</h3>`;
+    }
+
+    function determinant(M) {
+      if (M.length === 1) return M[0][0];
+      if (M.length === 2) return M[0][0]*M[1][1] - M[0][1]*M[1][0];
+      let det = 0;
+      for (let i = 0; i < M.length; i++) {
+        const sub = M.slice(1).map(r => r.filter((_, j) => j !== i));
+        det += M[0][i] * determinant(sub) * (i % 2 === 0 ? 1 : -1);
+      }
+      return det;
+    }
+  </script>
+</body>
+</html>
